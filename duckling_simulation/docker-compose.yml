@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  ros2_sim:
+    build: .
+    container_name: duckling_sim
+    # Zatrzymuje kontener w działaniu
+    command: tail -f /dev/null
+    network_mode: host
+    privileged: true
+    environment:
+      - DISPLAY=${DISPLAY}
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY}
+      - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR}
+      - PULSE_SERVER=${PULSE_SERVER}
+    volumes:
+
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
+      # Mapowanie folderu projektu do wewnątrz kontenera
+      - ./:/ros2_ws
