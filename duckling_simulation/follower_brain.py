@@ -9,9 +9,9 @@ import sys
 
 
 
-MAX_FOLLOWER_SPEED = 0.25 
+MAX_FOLLOWER_SPEED = 0.5
 K_ANGULAR = 0.015
-K_LINEAR = 0.00004 
+K_LINEAR = 0.005
 
 
 class FollowerBrain(Node):
@@ -32,6 +32,21 @@ class FollowerBrain(Node):
         
         # pamięć o kierunku
         self.last_error_x = 0 
+
+        if self.robot_name == 'follower_1':
+            # magenta
+            self.lower_color = np.array([140, 100, 100])
+            self.upper_color = np.array([170, 255, 255])
+            self.target_name = "RÓŻOWY (Lider)"
+        elif self.robot_name == 'follower_2':
+            # pomaranczowy
+            self.lower_color = np.array([5, 100, 100])
+            self.upper_color = np.array([25, 255, 255])
+            self.target_name = "POMARAŃCZOWY (Follower 1)"
+        else:
+            self.lower_color = np.array([0, 0, 0])
+            self.upper_color = np.array([0, 0, 0])
+            self.target_name = "BRAK"
         
         self.get_logger().info(f"Robot: {robot_name}")
 
@@ -45,45 +60,55 @@ class FollowerBrain(Node):
 
         #znalezienie obszaru do podążania (różowy kolor)
         hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-        lower_pink = np.array([140, 100, 100])
-        upper_pink = np.array([170, 255, 255])
-        mask = cv2.inRange(hsv, lower_pink, upper_pink)
+        mask = cv2.inRange(hsv, self.lower_color, self.upper_color)
 
-        M = cv2.moments(mask)
         twist = Twist()
+        target_found = False
 
-        if M['m00'] > 0:
-            cx = int(M['m10']/M['m00'])
-            error_x = 320 - cx
-            # error jest dodatni, gdy cel jest po lewej stronie, ujemny gdy po prawej
-            self.last_error_x = error_x
-            # regulator P dla obrotu
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-            twist.angular.z = error_x * K_ANGULAR
+        if len(contours) > 0:
+            largest_contour = max(contours, key=cv2.contourArea)
             
-            
-            area = M['m00'] / 255.0 # obszar rożowego obiektu
-            target_area = 8000 
-            error_distance = target_area - area
-            # Regulator P ruchu do przodu
-            speed = error_distance * K_LINEAR
-            if speed > MAX_FOLLOWER_SPEED: speed = MAX_FOLLOWER_SPEED
-            elif speed < 0: speed = 0.0
-            # zabezpieczenie przed oscylacjami, gdy jesteśmy blisko celu
-            if abs(error_distance) < 500: speed = 0.0
+            if cv2.contourArea(largest_contour) > 100:
+                target_found = True
+       
+                x, y, w, h = cv2.boundingRect(largest_contour)
+                cx = x + (w // 2)
 
-            twist.linear.x = float(speed)
-            
-        else:
+              
+                img_height, img_width, channels = frame.shape
+                center_x = img_width // 2
+                
+                # Uchyb kątowy
+                error_x = center_x - cx
+                self.last_error_x = error_x
+                twist.angular.z = error_x * K_ANGULAR
+                
+
+                target_height = 100.0  
+                error_distance = target_height - h
+                
+                speed = error_distance * K_LINEAR
+                if speed > MAX_FOLLOWER_SPEED: speed = MAX_FOLLOWER_SPEED
+                elif speed < 0: speed = 0.0
+                # strefa nieczulosci
+                if abs(error_distance) < 5: speed = 0.0
+
+                twist.linear.x = float(speed)
+                
+                # cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
+
+        if not target_found:
             # Gdy zgubimy cel
             twist.linear.x = 0.0
             if self.last_error_x > 0:
-                twist.angular.z = 0.5   # skrecamy w lewo
-                self.get_logger().info(f"[{self.robot_name}] Szukam w lewo...")
+                twist.angular.z = 0.5   
+                self.get_logger().info(f"[{self.robot_name}] Szukam {self.target_name} w lewo...")
             else:
-                twist.angular.z = -0.5  # skrecamy w prawo
-                self.get_logger().info(f"[{self.robot_name}] Szukam w prawo...")
-
+                twist.angular.z = -0.5  
+                self.get_logger().info(f"[{self.robot_name}] Szukam {self.target_name} w prawo...")
+        
         self.publisher.publish(twist)
 
 def main(args=None):

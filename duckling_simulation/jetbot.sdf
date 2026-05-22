@@ -31,10 +31,10 @@
                 <pose relative_to='camera_frame'>0 0 0 0 0 0</pose>
                 <always_on>true</always_on>
                 <visualize>true</visualize>
-                <update_rate>10</update_rate>
+                <update_rate>15</update_rate>
                 <camera name="intel_realsense_r200">
                     <horizontal_fov>1.029</horizontal_fov>
-                    <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+                    <image><width>320</width><height>240</height><format>R8G8B8</format></image>
                     <clip><near>0.02</near><far>300</far></clip>
                 </camera>
             </sensor>

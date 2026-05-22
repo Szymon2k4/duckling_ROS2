@@ -3,8 +3,16 @@ from launch import LaunchDescription
 from launch.actions import ExecuteProcess, LogInfo
 from launch_ros.actions import Node
 
+
+
+
 def generate_launch_description():
-    return LaunchDescription([
+     SIMULATION_BRAIN = 1
+     if SIMULATION_BRAIN == 1:
+          sim_brain = 'follower_brain.py'
+     else:
+          sim_brain = 'follower_brainArUco.py'  
+     return LaunchDescription([
         LogInfo(msg="=== URUCHAMIANIE SYSTEMU DUCKLING  ==="),
 
         # mostek lidera
@@ -25,8 +33,9 @@ def generate_launch_description():
 
        
         # Uruchomienie follower_brain dla obu robotów
-        ExecuteProcess(cmd=['python3', 'follower_brain.py', 'follower_1'], output='screen'),
-        ExecuteProcess(cmd=['python3', 'follower_brain.py', 'follower_2'], output='screen'),
+        
+        ExecuteProcess(cmd=['python3', sim_brain, 'follower_1'], output='screen'),
+        ExecuteProcess(cmd=['python3', sim_brain, 'follower_2'], output='screen'),
         
         LogInfo(msg="=== SYSTEM URUCHOMIONY POPRAWNIE ===")
     ])
