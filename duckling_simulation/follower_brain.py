@@ -9,9 +9,12 @@ import sys
 
 
 
-MAX_FOLLOWER_SPEED = 0.5
+MAX_FOLLOWER_SPEED = 1
 K_ANGULAR = 0.015
 K_LINEAR = 0.005
+
+
+DEGUB_CAMERA = True  # True daje możliwość podejrzenia obrazu z kamery na rqt_image_view
 
 
 class FollowerBrain(Node):
@@ -26,6 +29,10 @@ class FollowerBrain(Node):
         self.subscription = self.create_subscription(Image, image_topic, self.image_callback, 10)
         # publikacja na cmd_vel
         self.publisher = self.create_publisher(Twist, cmd_vel_topic, 10)
+
+        if DEGUB_CAMERA:
+            debug_topic = f'/model/{robot_name}/debug_image'
+            self.debug_publisher = self.create_publisher(Image, debug_topic, 10)
         
         # do konwersji obrazów ROS na format OpenCV
         self.br = CvBridge()
@@ -76,6 +83,11 @@ class FollowerBrain(Node):
                 x, y, w, h = cv2.boundingRect(largest_contour)
                 cx = x + (w // 2)
 
+                if DEGUB_CAMERA:
+                    cy = y + (h // 2) 
+                    cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
+                    cv2.drawMarker(frame, (cx, cy), (0, 0, 255), markerType=cv2.MARKER_CROSS, markerSize=20, thickness=2)
+
               
                 img_height, img_width, channels = frame.shape
                 center_x = img_width // 2
@@ -97,7 +109,12 @@ class FollowerBrain(Node):
 
                 twist.linear.x = float(speed)
                 
-                # cv2.rectangle(frame, (x, y), (x+w, y+h), (0, 255, 0), 2)
+                if DEGUB_CAMERA:
+                    try:
+                        debug_msg = self.br.cv2_to_imgmsg(frame, encoding="bgr8")
+                        self.debug_publisher.publish(debug_msg)
+                    except Exception as e:
+                        self.get_logger().error(f"Error publishing debug image: {e}")
 
         if not target_found:
             # Gdy zgubimy cel

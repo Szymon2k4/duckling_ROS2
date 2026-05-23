@@ -7,7 +7,7 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
-     SIMULATION_BRAIN = 1
+     SIMULATION_BRAIN = 0
      if SIMULATION_BRAIN == 1:
           sim_brain = 'follower_brain.py'
      else:

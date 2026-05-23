@@ -26,7 +26,7 @@
                 <update_rate>10</update_rate>
                 <camera name="intel_realsense_r200">
                     <horizontal_fov>1.029</horizontal_fov>
-                    <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+                    <image><width>320</width><height>240</height><format>R8G8B8</format></image>
                     <clip><near>0.02</near><far>300</far></clip>
                 </camera>
             </sensor>
@@ -81,36 +81,9 @@
 
 
 
-    
+    <!-- *********************************************************************************** -->
+    <!-- SYMULACJA Z ARUCO -->
     <link name='marker_pad'>
-            <pose relative_to='chassis'>-0.15 0 0.1 0 0 3.14</pose>
-            
-            <inertial>
-                <mass>0.001</mass>
-                <inertia>
-                    <ixx>0.000001</ixx><ixy>0</ixy><ixz>0</ixz>
-                    <iyy>0.000001</iyy><iyz>0</iyz>
-                    <izz>0.000001</izz>
-                </inertia>
-            </inertial>
-
-            <visual name='visual'>
-                <geometry><box><size>0.001 0.1 0.1</size></box></geometry>
-                <material>
-                    <ambient>1.0 0.0 1.0 1.0</ambient>
-                    <diffuse>1.0 0.0 1.0 1.0</diffuse>
-                </material>
-            </visual>
-        </link>
-        
-        <joint name="marker_1_joint" type="fixed">
-            <parent>chassis</parent>
-            <child>marker_pad</child>
-        </joint>
-    
-
-
-    <!-- <link name='marker_pad'>
             <pose relative_to='chassis'>-0.15 0 0.1 0 0 3.14</pose>
             
             <inertial>
@@ -142,7 +115,41 @@
         <joint name="marker_1_joint" type="fixed">
             <parent>chassis</parent>
             <child>marker_pad</child>
+        </joint>
+    <!-- *********************************************************************************** -->
+
+
+    <!-- *********************************************************************************** -->
+    <!-- SYMULACJA Z KOLOROWYMI PROSTOKĄTAMI  -->
+    <!-- <link name='marker_pad'>
+            <pose relative_to='chassis'>-0.15 0 0.1 0 0 3.14</pose>
+            
+            <inertial>
+                <mass>0.001</mass>
+                <inertia>
+                    <ixx>0.000001</ixx><ixy>0</ixy><ixz>0</ixz>
+                    <iyy>0.000001</iyy><iyz>0</iyz>
+                    <izz>0.000001</izz>
+                </inertia>
+            </inertial>
+
+            <visual name='visual'>
+                <geometry><box><size>0.001 0.1 0.1</size></box></geometry>
+                <material>
+                    <ambient>1.0 0.0 1.0 1.0</ambient>
+                    <diffuse>1.0 0.0 1.0 1.0</diffuse>
+                </material>
+            </visual>
+        </link>
+        
+        <joint name="marker_1_joint" type="fixed">
+            <parent>chassis</parent>
+            <child>marker_pad</child>
         </joint> -->
+    <!-- *********************************************************************************** -->
+
+
+    
 
         </model>
 </sdf>

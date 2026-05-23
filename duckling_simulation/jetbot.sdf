@@ -14,14 +14,14 @@
             <collision name='collision'><geometry><cylinder><radius>0.1</radius><length>0.02</length></cylinder></geometry></collision>
         </link>
 
-        <link name='marker_tag'>
+        <!-- <link name='marker_tag'>
             <pose relative_to='chassis'>-0.1 0.0 0.06 0 0 0</pose>
             <inertial><mass>0.01</mass><inertia><ixx>0.0001</ixx><iyy>0.0001</iyy><izz>0.0001</izz></inertia></inertial>
             <visual name='visual'>
                 <geometry><box><size>0.01 0.06 0.06</size></box></geometry>
                 <material><ambient>1.0 0.0 1.0 1</ambient><diffuse>1.0 0.0 1.0 1</diffuse></material>
             </visual>
-        </link>
+        </link> -->
 
         <link name='camera'>
             <pose relative_to='chassis'>0.08 0.0 0.04 0 0 0</pose>
@@ -77,7 +77,7 @@
         <joint name='caster_wheel_front' type='fixed'><parent>chassis</parent><child>caster0</child></joint>
         <joint name='caster_wheel_rear' type='fixed'><parent>chassis</parent><child>caster1</child></joint>
         <joint name="camera_joint" type="fixed"><parent>chassis</parent><child>camera</child></joint>
-        <joint name="marker_joint" type="fixed"><parent>chassis</parent><child>marker_tag</child></joint>
+        <!-- <joint name="marker_joint" type="fixed"><parent>chassis</parent><child>marker_tag</child></joint> -->
         
         <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
             <left_joint>left_wheel_joint</left_joint>
