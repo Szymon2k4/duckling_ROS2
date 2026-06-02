@@ -1,11 +1,12 @@
 version: '3.8'
 
 services:
-  ros2_sim:
+  ros2_hw:
     build: .
-    container_name: duckling_sim
+    container_name: duckling_hw_control
     # Zatrzymuje kontener w działaniu
     command: tail -f /dev/null
+    # Do komunikacji po WiFi
     network_mode: host
     privileged: true
     environment:
@@ -14,7 +15,6 @@ services:
       - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR}
       - PULSE_SERVER=${PULSE_SERVER}
     volumes:
-
       - /tmp/.X11-unix:/tmp/.X11-unix
       - /mnt/wslg:/mnt/wslg
       # Mapowanie folderu projektu do wewnątrz kontenera
